@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>115年國中會考落點分析 | 免費全開放</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #fff;
+  --border: #e2e8f0;
+  --primary: #3b82f6;
+  --primary-dark: #1d4ed8;
+  --safe: #22c55e;
+  --target: #f59e0b;
+  --reach: #ef4444;
+  --text: #1e293b;
+  --muted: #64748b;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+header { background: #1e293b; color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 1.1rem; font-weight: 700; }
+header span { font-size: 0.75rem; background: #22c55e; color: #fff; padding: 2px 8px; border-radius: 99px; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.card h2 { font-size: 0.9rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+
+/* Region selector */
+.region-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; }
+.region-btn { padding: 0.6rem 0.5rem; border: 2px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: center; transition: all 0.15s; }
+.region-btn:hover { border-color: var(--primary); color: var(--primary); }
+.region-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); }
+.region-btn.soon { opacity: 0.4; cursor: not-allowed; }
+
+/* Score inputs */
+.score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+@media (max-width: 500px) { .score-grid { grid-template-columns: repeat(2, 1fr); } }
+.score-item label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
+.score-item select { width: 100%; padding: 0.5rem 0.75rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; }
+.score-item select:focus { outline: none; border-color: var(--primary); }
+
+/* Filters */
+.filter-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.filter-group label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+.filter-group select { padding: 0.4rem 0.6rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
+
+/* Analyze btn */
+.analyze-btn { width: 100%; padding: 0.85rem; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.15s; margin-top: 0.5rem; }
+.analyze-btn:hover { background: var(--primary-dark); }
+.analyze-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+/* Results */
+#results { display: none; }
+.score-summary { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.score-chip { background: #f1f5f9; border-radius: 8px; padding: 0.4rem 0.75rem; font-size: 0.85rem; }
+.score-chip strong { color: var(--primary-dark); }
+
+.zone-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.zone-tab { padding: 0.4rem 1rem; border-radius: 99px; border: 2px solid transparent; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.zone-tab[data-zone="all"] { border-color: #94a3b8; color: #94a3b8; }
+.zone-tab[data-zone="safe"] { border-color: var(--safe); color: var(--safe); }
+.zone-tab[data-zone="target"] { border-color: var(--target); color: var(--target); }
+.zone-tab[data-zone="reach"] { border-color: var(--reach); color: var(--reach); }
+.zone-tab.active { color: #fff; }
+.zone-tab[data-zone="all"].active { background: #94a3b8; }
+.zone-tab[data-zone="safe"].active { background: var(--safe); }
+.zone-tab[data-zone="target"].active { background: var(--target); }
+.zone-tab[data-zone="reach"].active { background: var(--reach); }
+
+.search-input { width: 100%; padding: 0.5rem 0.75rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.75rem; }
+.search-input:focus { outline: none; border-color: var(--primary); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th { background: #f1f5f9; padding: 0.6rem 0.75rem; text-align: left; font-weight: 700; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+tbody tr { border-bottom: 1px solid #f1f5f9; }
+tbody tr:hover { background: #f8fafc; }
+tbody td { padding: 0.6rem 0.75rem; }
+.zone-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+.zone-safe { background: #dcfce7; color: #15803d; }
+.zone-target { background: #fef3c7; color: #b45309; }
+.zone-reach { background: #fee2e2; color: #b91c1c; }
+.diff-pos { color: var(--safe); font-weight: 700; }
+.diff-neg { color: var(--reach); font-weight: 700; }
+
+.no-results { text-align: center; padding: 2rem; color: var(--muted); }
+.count-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+/* Legend */
+.legend { display: flex; gap: 1rem; font-size: 0.8rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 0.3rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 115年 國中會考落點分析</h1>
+  <span>完全免費 · 免邀請碼</span>
+</header>
+
+<div class="container">
+
+  <!-- Step 1: Region -->
+  <div class="card">
+    <h2>① 選擇就學區</h2>
+    <div class="region-grid" id="regionGrid"></div>
+  </div>
+
+  <!-- Step 2: Scores -->
+  <div class="card">
+    <h2>② 會考成績</h2>
+    <div class="score-grid">
+      <div class="score-item">
+        <label>國文</label>
+        <select id="s-chinese">
+          <option value="">-- 選等級 --</option>
+          <option value="A++">A++ (精熟)</option>
+          <option value="A+">A+ (精熟)</option>
+          <option value="A">A (精熟)</option>
+          <option value="B++">B++ (基礎)</option>
+          <option value="B+">B+ (基礎)</option>
+          <option value="B">B (基礎)</option>
+          <option value="C">C (待加強)</option>
+        </select>
+      </div>
+      <div class="score-item">
+        <label>英文</label>
+        <select id="s-english">
+          <option value="">-- 選等級 --</option>
+          <option value="A++">A++ (精熟)</option>
+          <option value="A+">A+ (精熟)</option>
+          <option value="A">A (精熟)</option>
+          <option value="B++">B++ (基礎)</option>
+          <option value="B+">B+ (基礎)</option>
+          <option value="B">B (基礎)</option>
+          <option value="C">C (待加強)</option>
+        </select>
+      </div>
+      <div class="score-item">
+        <label>數學</label>
+        <select id="s-math">
+          <option value="">-- 選等級 --</option>
+          <option value="A++">A++ (精熟)</option>
+          <option value="A+">A+ (精熟)</option>
+          <option value="A">A (精熟)</option>
+          <option value="B++">B++ (基礎)</option>
+          <option value="B+">B+ (基礎)</option>
+          <option value="B">B (基礎)</option>
+          <option value="C">C (待加強)</option>
+        </select>
+      </div>
+      <div class="score-item">
+        <label>自然</label>
+        <select id="s-science">
+          <option value="">-- 選等級 --</option>
+          <option value="A++">A++ (精熟)</option>
+          <option value="A+">A+ (精熟)</option>
+          <option value="A">A (精熟)</option>
+          <option value="B++">B++ (基礎)</option>
+          <option value="B+">B+ (基礎)</option>
+          <option value="B">B (基礎)</option>
+          <option value="C">C (待加強)</option>
+        </select>
+      </div>
+      <div class="score-item">
+        <label>社會</label>
+        <select id="s-social">
+          <option value="">-- 選等級 --</option>
+          <option value="A++">A++ (精熟)</option>
+          <option value="A+">A+ (精熟)</option>
+          <option value="A">A (精熟)</option>
+          <option value="B++">B++ (基礎)</option>
+          <option value="B+">B+ (基礎)</option>
+          <option value="B">B (基礎)</option>
+          <option value="C">C (待加強)</option>
+        </select>
+      </div>
+      <div class="score-item">
+        <label>寫作</label>
+        <select id="s-essay">
+          <option value="">-- 選級分 --</option>
+          <option value="6">6 級分</option>
+          <option value="5">5 級分</option>
+          <option value="4">4 級分</option>
+          <option value="3">3 級分</option>
+          <option value="2">2 級分</option>
+          <option value="1">1 級分</option>
+          <option value="0">0 級分</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Filters -->
+  <div class="card">
+    <h2>③ 篩選條件</h2>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>公私立</label>
+        <select id="f-ownership">
+          <option value="all">公私立不拘</option>
+          <option value="public">僅公立</option>
+          <option value="private">僅私立</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>學校類型</label>
+        <select id="f-type">
+          <option value="all">全部類型</option>
+          <option value="普通科">普通科</option>
+          <option value="專業群科">職業類科</option>
+        </select>
+      </div>
+    </div>
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">開始落點分析</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="card">
+      <h2>④ 分析結果</h2>
+
+      <div class="score-summary" id="scoreSummary"></div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--safe)"></div> 安全區（分數高於門檻）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--target)"></div> 實際區（接近門檻 ±1.5）</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--reach)"></div> 夢幻區（低於門檻可挑戰）</div>
+      </div>
+
+      <div class="zone-tabs" id="zoneTabs">
+        <div class="zone-tab active" data-zone="all" onclick="filterZone('all')">全部 <span id="cnt-all">0</span></div>
+        <div class="zone-tab" data-zone="safe" onclick="filterZone('safe')">安全區 <span id="cnt-safe">0</span></div>
+        <div class="zone-tab" data-zone="target" onclick="filterZone('target')">實際區 <span id="cnt-target">0</span></div>
+        <div class="zone-tab" data-zone="reach" onclick="filterZone('reach')">夢幻區 <span id="cnt-reach">0</span></div>
+      </div>
+
+      <input class="search-input" id="searchInput" placeholder="搜尋學校名稱..." oninput="renderTable()">
+
+      <div class="count-label" id="countLabel"></div>
+
+      <div style="overflow-x:auto">
+        <table id="resultTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>學校／科系</th>
+              <th>區域</th>
+              <th>類型</th>
+              <th>門檻積分</th>
+              <th>歷年門檻</th>
+              <th>與你的差距</th>
+              <th>落點</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <div class="no-results" id="noResults" style="display:none">沒有符合條件的學校</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Data ──
+const REGIONS = [
+  { id:'taipei',    name:'基北區', sub:'基隆・台北・新北', active:true },
+  { id:'taoyuan',   name:'桃聯區', sub:'桃園・連江',       active:true },
+  { id:'central',   name:'中投區', sub:'台中・南投',       active:true },
+  { id:'changhua',  name:'彰化區', sub:'彰化',             active:true },
+  { id:'tainan',    name:'台南區', sub:'台南',             active:true },
+  { id:'kaohsiung', name:'高雄區', sub:'高雄',             active:true },
+  { id:'hsinchu',   name:'竹苗區', sub:'新竹・苗栗',       active:true },
+  { id:'yilan',     name:'宜蘭區', sub:'宜蘭',             active:false },
+  { id:'chiayi',    name:'嘉義區', sub:'嘉義',             active:false },
+  { id:'pingtung',  name:'屏東區', sub:'屏東',             active:false },
+];
+
+// Grade → points per region type
+const SCORE_MAP = {
+  // 7-point scale (taipei, tainan)
+  type7: { 'A++':7,'A+':6,'A':5,'B++':4,'B+':3,'B':2,'C':1 },
+  // 6-point scale (taoyuan, kaohsiung, hsinchu, central)
+  type6: { 'A++':6,'A+':6,'A':6,'B++':4,'B+':4,'B':4,'C':2 },
+  // 9-point scale (changhua)
+  type9: { 'A++':9,'A+':8,'A':7,'B++':6,'B+':5,'B':4,'C':3 },
+};
+
+// Essay points per region
+const ESSAY_MAP = {
+  taipei:    v => parseFloat(v) * 0.2,   // decimal weighted
+  tainan:    v => parseFloat(v) * 0.2,
+  taoyuan:   v => ({ 6:3,5:3,4:3,3:2,2:2,1:1,0:0 }[v] || 0),
+  central:   v => ({ 6:1,5:0.8,4:0.6,3:0.4,2:0.2,1:0.1,0:0 }[v] || 0),
+  changhua:  v => 0,  // essay separate
+  kaohsiung: v => 0,
+  hsinchu:   v => ({ 6:3,5:3,4:3,3:2,2:2,1:1,0:0 }[v] || 0),
+};
+
+const SCALE_TYPE = {
+  taipei:'type7', tainan:'type7',
+  taoyuan:'type6', kaohsiung:'type6', hsinchu:'type6', central:'type6',
+  changhua:'type9',
+};
+
+function calcScore(region, grades, essay) {
+  const scale = SCORE_MAP[SCALE_TYPE[region]] || SCORE_MAP.type7;
+  const subjectPts = ['chinese','english','math','science','social']
+    .reduce((sum, s) => sum + (scale[grades[s]] || 0), 0);
+  const essayPts = ESSAY_MAP[region] ? ESSAY_MAP[region](essay) : 0;
+  return Math.round((subjectPts + essayPts) * 10) / 10;
+}
+
+// ── State ──
+let selectedRegion = null;
+let allSchools = {};     // loaded once
+let currentResults = [];
+let activeZone = 'all';
+
+// ── Init region grid ──
+const regionGrid = document.getElementById('regionGrid');
+REGIONS.forEach(r => {
+  const btn = document.createElement('button');
+  btn.className = 'region-btn' + (r.active ? '' : ' soon');
+  btn.dataset.id = r.id;
+  btn.innerHTML = `<div>${r.name}</div><div style="font-size:0.7rem;font-weight:400;margin-top:2px">${r.sub}</div>`;
+  if (!r.active) btn.title = '即將開放';
+  btn.onclick = () => {
+    if (!r.active) return;
+    document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRegion = r.id;
+  };
+  regionGrid.appendChild(btn);
+});
+
+// ── Load data ──
+let dataCache = null;
+async function loadData() {
+  if (dataCache) return dataCache;
+  const res = await fetch('./data/thresholds_by_region.json');
+  dataCache = await res.json();
+  return dataCache;
+}
+
+// ── Analyze ──
+async function analyze() {
+  if (!selectedRegion) { alert('請先選擇就學區'); return; }
+
+  const grades = {
+    chinese: document.getElementById('s-chinese').value,
+    english: document.getElementById('s-english').value,
+    math:    document.getElementById('s-math').value,
+    science: document.getElementById('s-science').value,
+    social:  document.getElementById('s-social').value,
+  };
+  const essay = document.getElementById('s-essay').value;
+
+  const missing = Object.entries(grades).filter(([,v]) => !v).map(([k]) => k);
+  if (missing.length || !essay) { alert('請填寫所有科目成績'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '分析中…';
+
+  const data = await loadData();
+  const regionSchools = data[selectedRegion] || [];
+
+  const userScore = calcScore(selectedRegion, grades, essay);
+  const MARGIN = 1.5;
+
+  const ownership = document.getElementById('f-ownership').value;
+  const typeFilter = document.getElementById('f-type').value;
+
+  currentResults = regionSchools
+    .filter(s => ownership === 'all' || s.ownership === ownership)
+    .filter(s => typeFilter === 'all' || s.type === typeFilter || (typeFilter === '專業群科' && s.type !== '普通科'))
+    .map(s => {
+      const diff = Math.round((userScore - s.points) * 10) / 10;
+      let zone = 'reach';
+      if (diff > MARGIN) zone = 'safe';
+      else if (diff >= -MARGIN) zone = 'target';
+      return { ...s, userScore, diff, zone };
+    })
+    .sort((a, b) => b.diff - a.diff);
+
+  // Score summary
+  const gradeLabel = { 'A++':'A++','A+':'A+','A':'A','B++':'B++','B+':'B+','B':'B','C':'C' };
+  const subLabels = { chinese:'國文', english:'英文', math:'數學', science:'自然', social:'社會' };
+  const summary = document.getElementById('scoreSummary');
+  summary.innerHTML = Object.entries(grades).map(([k,v]) =>
+    `<div class="score-chip">${subLabels[k]} <strong>${gradeLabel[v]}</strong></div>`
+  ).join('') + `<div class="score-chip">寫作 <strong>${essay}級</strong></div>`
+    + `<div class="score-chip">總積分 <strong style="color:var(--primary-dark)">${userScore}</strong></div>`;
+
+  // Zone counts
+  const counts = { all: currentResults.length, safe:0, target:0, reach:0 };
+  currentResults.forEach(s => counts[s.zone]++);
+  ['all','safe','target','reach'].forEach(z => {
+    document.getElementById('cnt-' + z).textContent = counts[z];
+  });
+
+  activeZone = 'all';
+  document.querySelectorAll('.zone-tab').forEach(t => t.classList.toggle('active', t.dataset.zone === 'all'));
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('searchInput').value = '';
+  renderTable();
+
+  btn.disabled = false;
+  btn.textContent = '開始落點分析';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function filterZone(zone) {
+  activeZone = zone;
+  document.querySelectorAll('.zone-tab').forEach(t => t.classList.toggle('active', t.dataset.zone === zone));
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = currentResults.filter(s => {
+    if (activeZone !== 'all' && s.zone !== activeZone) return false;
+    if (q && !s.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('countLabel').textContent = `共 ${filtered.length} 所學校`;
+
+  const tbody = document.getElementById('resultBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('noResults').style.display = 'block';
+    document.getElementById('resultTable').style.display = 'none';
+    return;
+  }
+  document.getElementById('noResults').style.display = 'none';
+  document.getElementById('resultTable').style.display = 'table';
+
+  const zoneLabel = { safe:'安全區', target:'實際區', reach:'夢幻區' };
+  const zoneCls   = { safe:'zone-safe', target:'zone-target', reach:'zone-reach' };
+
+  tbody.innerHTML = filtered.map((s, i) => {
+    const hs = s.historicalScores || [];
+    let histCell = '<span style="color:var(--muted);font-size:0.75rem">—</span>';
+    if (hs.length > 0) {
+      const parts = hs.map(h => {
+        const yearLabel = h.year === 112 ? '112' : h.year === 113 ? '113' : String(h.year);
+        return `<span style="font-size:0.72rem;color:var(--muted)">${yearLabel}: </span><span style="font-size:0.78rem;font-weight:600">${h.score}</span>`;
+      });
+      histCell = parts.join('<span style="color:var(--border);margin:0 3px">|</span>');
+    }
+    return `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td style="color:var(--muted);font-size:0.8rem">${s.district || ''}</td>
+      <td style="font-size:0.8rem">${s.type || ''}</td>
+      <td><strong>${s.points}</strong></td>
+      <td>${histCell}</td>
+      <td class="${s.diff >= 0 ? 'diff-pos' : 'diff-neg'}">${s.diff >= 0 ? '+' : ''}${s.diff}</td>
+      <td><span class="zone-badge ${zoneCls[s.zone]}">${zoneLabel[s.zone]}</span></td>
+    </tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
